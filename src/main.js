@@ -258,7 +258,7 @@ async function boot() {
       const st = gift.userData.status;
       if (st === "open") {
         awaitingContinue = true;
-        cine.openGift(gift); // ré-affiche le message
+        cine.focusOpened(gift); // zoom sur lui + message, sans réouvrir
         ui.flashHint("Touchez l'écran pour revenir");
       } else if (canOpen()) {
         cine.openGift(gift);
@@ -355,7 +355,8 @@ async function boot() {
         else tm.mesh.rotation.y += dt * 0.5;
         if (u._floatBase !== undefined && !cine.busy) {
           u.treasure.position.y = u._floatBase + Math.sin(t * 1.6 + u.index) * 0.07;
-          tm.light.intensity = 1.5 + Math.sin(t * 3 + u.index) * 0.35;
+          const lm = tm.lightMax ?? 1.5;
+          tm.light.intensity = lm * (0.9 + Math.sin(t * 3 + u.index) * 0.14);
         }
       }
     }

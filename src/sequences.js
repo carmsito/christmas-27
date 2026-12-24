@@ -256,9 +256,13 @@ export class Cinematic {
     // 2-3. caméra s'approche, les autres passent au second plan
     tl.to(this.rig.pos, { ...focusPos, duration: 1.7, ease: "power3.inOut" }, 0);
     tl.to(this.rig.target, { ...focusTarget, duration: 1.7, ease: "power3.inOut" }, 0);
-    this.gifts.forEach((other) => {
+    // les autres présents se DÉGAGENT (s'écartent et plongent hors cadre)
+    this.gifts.forEach((other, oi) => {
       if (other === gift) return;
-      tl.to(other.userData.bob.scale, { x: 0.68, y: 0.68, z: 0.68, duration: 1.2, ease: "power2.out" }, 0);
+      const dir = other.position.x >= gift.position.x ? 1 : -1;
+      const d = Math.abs(oi - gift.userData.index);
+      tl.to(other.userData.bob.position, { x: dir * 0.8, y: -2.6, duration: 0.85, ease: "power2.in" }, 0.05 + d * 0.06);
+      tl.to(other.userData.bob.rotation, { z: dir * 0.5, duration: 0.85, ease: "power2.in" }, "<");
     });
     tl.to(this.env.aurora.userData.uniforms.uOpacity, { value: 0.28, duration: 1.2 }, 0);
     // la neige/bokeh de premier plan s'efface pour ne pas masquer le présent
@@ -301,7 +305,7 @@ export class Cinematic {
     tl.fromTo(u.treasure.scale, { x: 0.001, y: 0.001, z: 0.001 },
       { x: 1, y: 1, z: 1, duration: 1.0, ease: "back.out(1.7)" }, 2.85);
     tl.to(u.treasure.position, { y: GIFT_DIMS.H * 0.45 + 1.15, duration: 1.4, ease: "power2.out" }, 2.85);
-    tl.to(u.treasure.userData.light, { intensity: 1.6, duration: 1.0, ease: "power2.out" }, 2.9);
+    tl.to(u.treasure.userData.light, { intensity: u.treasure.userData.lightMax, duration: 1.0, ease: "power2.out" }, 2.9);
     this._treasureFlourish(u.treasure, tl, 2.85);
 
     // 12. message intégré à la scène
@@ -375,10 +379,11 @@ export class Cinematic {
     const ov = this.view.overview;
     tl.to(this.rig.pos, { x: ov.pos.x, y: ov.pos.y, z: ov.pos.z, duration: 1.8, ease: "power3.inOut" }, 0);
     tl.to(this.rig.target, { x: ov.target.x, y: ov.target.y, z: ov.target.z, duration: 1.8, ease: "power3.inOut" }, 0);
+    // tous les présents dégagés reviennent en place
     this.gifts.forEach((g) => {
-      if (g.userData.status !== "open") {
-        tl.to(g.userData.bob.scale, { x: 1, y: 1, z: 1, duration: 1.2, ease: "back.out(1.4)" }, 0);
-      }
+      tl.to(g.userData.bob.position, { x: 0, y: 0, duration: 1.1, ease: "back.out(1.2)" }, 0.1);
+      tl.to(g.userData.bob.rotation, { z: 0, duration: 1.0, ease: "power2.out" }, "<");
+      if (g.userData.status !== "open") g.userData.bob.scale.set(1, 1, 1);
     });
     tl.to(this.env.aurora.userData.uniforms.uOpacity, { value: 0.55, duration: 1.5 }, 0);
     tl.to(this.env.foregroundNear, { opacity: this.env._fgBase.near, duration: 1.5 }, 0);
@@ -426,6 +431,36 @@ export class Cinematic {
     return tl;
   }
 
+  /* --------------------- re-focus d'un présent déjà ouvert (sans réouvrir) */
+  focusOpened(gift) {
+    if (this.busy) return;
+    this.busy = true;
+    this.idle = false;
+    this.ui.hideHeader();
+    const u = gift.userData;
+    const world = this._giftWorld(gift);
+    const scale = u.layout.scale;
+    const focusTarget = { x: world.x, y: world.y + 0.95 * scale, z: world.z };
+    const focusPos = { x: world.x * 0.55, y: world.y + 1.5 * scale, z: world.z + this.view.focusDist };
+
+    const tl = gsap.timeline({ onComplete: () => { this.busy = false; } });
+    tl.to(this.rig.pos, { ...focusPos, duration: 1.3, ease: "power3.inOut" }, 0);
+    tl.to(this.rig.target, { ...focusTarget, duration: 1.3, ease: "power3.inOut" }, 0);
+    // dégager les autres présents
+    this.gifts.forEach((other, oi) => {
+      if (other === gift) return;
+      const dir = other.position.x >= gift.position.x ? 1 : -1;
+      const d = Math.abs(oi - u.index);
+      tl.to(other.userData.bob.position, { x: dir * 0.8, y: -2.6, duration: 0.85, ease: "power2.in" }, 0.05 + d * 0.06);
+      tl.to(other.userData.bob.rotation, { z: dir * 0.5, duration: 0.85, ease: "power2.in" }, "<");
+    });
+    tl.to(this.env.foregroundNear, { opacity: 0.04, duration: 1.1 }, 0);
+    tl.to(this.env.foregroundBokeh, { opacity: 0.1, duration: 1.1 }, 0);
+    tl.to(this.env.aurora.userData.uniforms.uOpacity, { value: 0.28, duration: 1.2 }, 0);
+    tl.add(() => this.ui.showMessage(u.cfg, world), 0.75);
+    return tl;
+  }
+
   /* ----------------------------------------------------- FINAL */
   playFinale() {
     this.busy = true;
@@ -448,10 +483,12 @@ export class Cinematic {
     tl.to(this.env.lights.warm, { intensity: 26, duration: 2.5 }, 0);
     tl.to(this.scene.fog, { density: 0.02, duration: 3 }, 0);
 
-    // les trois trésors s'élèvent et tournoient ensemble
+    // les trésors s'élèvent et tournoient ensemble (et tout présent dégagé revient)
     this.gifts.forEach((g, i) => {
       const u = g.userData;
       if (u.status !== "open") this._setOpenedInstant(g);
+      tl.to(u.bob.position, { x: 0, y: 0, duration: 1.4, ease: "back.out(1.1)" }, 0.2 + i * 0.1);
+      tl.to(u.bob.rotation, { z: 0, duration: 1.2, ease: "power2.out" }, "<");
       tl.to(u.treasure.position, { y: GIFT_DIMS.H * 0.45 + 1.7, duration: 2.4, ease: "power2.inOut" }, 0.5 + i * 0.15);
       tl.to(u.treasure.userData.light, { intensity: 2.2, duration: 2 }, "<");
     });

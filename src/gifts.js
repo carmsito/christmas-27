@@ -333,25 +333,18 @@ function createFramedTreasure(cfg, tex, type) {
   frame.castShadow = true;
   card.add(frame);
 
-  // la face est éclairée mais PEU émissive : sinon le bloom la transforme en
-  // tache blanche qui masque le reste de la scène
-  const faceMat = new THREE.MeshStandardMaterial({
-    map: tex,
-    emissive: 0xffffff,
-    emissiveMap: tex,
-    emissiveIntensity: type === "letter" ? 0.22 : 0.2,
-    roughness: type === "letter" ? 0.85 : 0.6,
-    metalness: 0,
-    toneMapped: true,
-  });
+  // Image/lettre NON émissive : affichée nette, sans glow (sinon le bloom en
+  // fait une tache floue). MeshBasic = pas d'éclairage, couleurs franches.
+  const faceMat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: true });
   const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), faceMat);
   face.position.z = 0.035;
   card.add(face);
 
   group.add(card);
+  // lumière faible : la photo/lettre se suffit à elle-même (sinon ça bloome)
   const light = new THREE.PointLight(new THREE.Color(cfg.glow), 0, 6, 2);
   group.add(light);
-  group.userData = { mesh: card, light, type };
+  group.userData = { mesh: card, light, type, lightMax: 0.5 };
   return group;
 }
 
@@ -416,7 +409,7 @@ function createTreasure(cfg, quality, imageTex) {
   const light = new THREE.PointLight(new THREE.Color(cfg.glow), 0, 6, 2);
   group.add(light);
 
-  group.userData = { mesh, light, type: cfg.reveal };
+  group.userData = { mesh, light, type: cfg.reveal, lightMax: 1.6 };
   return group;
 }
 
