@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#05060e" />
+    <meta name="description" content="Une expérience de Noël immersive en 3D." />
+    <title>Joyeux Noël</title>
+    <script type="module" crossorigin src="/christmas-27/assets/index-DvSZS4FV.js"></script>
+    <link rel="stylesheet" crossorigin href="/christmas-27/assets/index-o9inGd_7.css">
+  </head>
+  <body>
+    <!-- Rendu 3D -->
+    <canvas id="scene"></canvas>
+
+    <!-- Interface (non bloquante) -->
+    <div id="overlay">
+      <div id="top">
+        <h1 id="title">Joyeux Noël</h1>
+        <div id="countdown">
+          <div class="cd-label">Ouverture dans</div>
+          <div class="cd-clock">
+            <span class="cd-unit"><b id="cd-days">00</b><i>jours</i></span>
+            <span class="cd-sep">·</span>
+            <span class="cd-unit"><b id="cd-hours">00</b><i>h</i></span>
+            <span class="cd-sep">·</span>
+            <span class="cd-unit"><b id="cd-mins">00</b><i>min</i></span>
+            <span class="cd-sep">·</span>
+            <span class="cd-unit"><b id="cd-secs">00</b><i>sec</i></span>
+          </div>
+          <div class="cd-sub">le 25 décembre à minuit, heure de Paris</div>
+        </div>
+        <div id="header" hidden>
+          <p class="header-main">C'est Noël</p>
+          <p class="header-sub">Approche-toi d'un présent pour l'ouvrir</p>
+        </div>
+      </div>
+
+      <!-- Message révélé (lower-third, sans carte) -->
+      <div id="caption" hidden>
+        <div class="caption-rule"></div>
+        <h2 id="caption-title"></h2>
+        <p id="caption-message"></p>
+        <p id="caption-hint">Touchez l'écran pour continuer</p>
+      </div>
+
+      <!-- Scène finale -->
+      <div id="finale" hidden>
+        <h2 id="finale-title">Joyeux Noël</h2>
+        <p id="finale-sub"></p>
+      </div>
+
+      <!-- État des présents -->
+      <div id="progress"></div>
+
+      <!-- Indice flottant transitoire -->
+      <div id="hint"></div>
+    </div>
+
+    <!-- Chargement -->
+    <div id="loader">
+      <div class="loader-mark"></div>
+      <p>La nuit de Noël s'éveille…</p>
+    </div>
+
+    <!-- Repli si la 3D n'est pas disponible -->
+    <div id="fallback" hidden>
+      <div class="fallback-inner">
+        <h1>Joyeux Noël</h1>
+        <p class="fallback-reason">La 3D n'a pas pu démarrer sur cet appareil.</p>
+        <p class="fallback-sub">Reviens le 25 décembre à minuit pour découvrir tes présents.</p>
+      </div>
+    </div>
+
+  </body>
+</html>

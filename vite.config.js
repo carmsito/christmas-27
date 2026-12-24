@@ -16,7 +16,10 @@ export default defineConfig(({ command }) => ({
   },
   build: {
     target: "es2020",
-    outDir: "dist",
+    // sortie dans docs/ pour pouvoir servir le build via « Deploy from a
+    // branch » (dossier /docs) sans dépendre de l'activation « GitHub Actions »
+    outDir: "docs",
+    emptyOutDir: true,
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 1500,
   },
