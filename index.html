@@ -1,86 +1,78 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b1026" />
-  <title>🎄 Joyeux Noël</title>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#05060e" />
+    <meta name="description" content="Une expérience de Noël immersive en 3D." />
+    <title>Joyeux Noël</title>
+  </head>
+  <body>
+    <!-- Rendu 3D -->
+    <canvas id="scene"></canvas>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <link rel="stylesheet" href="./styles.css" />
-
-  <!-- Three.js via CDN : pas de build, 100% compatible GitHub Pages -->
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
-    }
-  }
-  </script>
-</head>
-<body>
-  <!-- Rendu 3D -->
-  <canvas id="scene"></canvas>
-
-  <!-- Interface -->
-  <div id="ui">
-    <header id="topbar">
-      <h1 id="title">Joyeux Noël 🎄</h1>
-
-      <!-- Compte à rebours (avant minuit) -->
-      <div id="countdown" aria-live="polite">
-        <div class="cd-label">Ouverture des cadeaux dans</div>
-        <div class="cd-clock">
-          <div class="cd-unit"><span id="cd-days">00</span><small>jours</small></div>
-          <div class="cd-sep">:</div>
-          <div class="cd-unit"><span id="cd-hours">00</span><small>h</small></div>
-          <div class="cd-sep">:</div>
-          <div class="cd-unit"><span id="cd-mins">00</span><small>min</small></div>
-          <div class="cd-sep">:</div>
-          <div class="cd-unit"><span id="cd-secs">00</span><small>sec</small></div>
+    <!-- Interface (non bloquante) -->
+    <div id="overlay">
+      <div id="top">
+        <h1 id="title">Joyeux Noël</h1>
+        <div id="countdown">
+          <div class="cd-label">Ouverture dans</div>
+          <div class="cd-clock">
+            <span class="cd-unit"><b id="cd-days">00</b><i>jours</i></span>
+            <span class="cd-sep">·</span>
+            <span class="cd-unit"><b id="cd-hours">00</b><i>h</i></span>
+            <span class="cd-sep">·</span>
+            <span class="cd-unit"><b id="cd-mins">00</b><i>min</i></span>
+            <span class="cd-sep">·</span>
+            <span class="cd-unit"><b id="cd-secs">00</b><i>sec</i></span>
+          </div>
+          <div class="cd-sub">le 25 décembre à minuit, heure de Paris</div>
         </div>
-        <div class="cd-sub">Rendez-vous le 25 décembre à minuit (heure de Paris)</div>
+        <div id="header" hidden>
+          <p class="header-main">C'est Noël</p>
+          <p class="header-sub">Approche-toi d'un présent pour l'ouvrir</p>
+        </div>
       </div>
 
-      <!-- Message une fois déverrouillé -->
-      <div id="unlocked-banner" hidden>
-        <p class="ub-main">C'est Noël&nbsp;! 🎁</p>
-        <p class="ub-sub">Touche un cadeau pour l'ouvrir</p>
+      <!-- Message révélé (lower-third, sans carte) -->
+      <div id="caption" hidden>
+        <div class="caption-rule"></div>
+        <h2 id="caption-title"></h2>
+        <p id="caption-message"></p>
+        <p id="caption-hint">Touchez l'écran pour continuer</p>
       </div>
-    </header>
 
-    <!-- Message final -->
-    <div id="allDone" hidden>Tous les cadeaux sont ouverts&nbsp;! Joyeux Noël 🎄❤️</div>
-  </div>
+      <!-- Scène finale -->
+      <div id="finale" hidden>
+        <h2 id="finale-title">Joyeux Noël</h2>
+        <p id="finale-sub"></p>
+      </div>
 
-  <!-- Carte révélée à l'ouverture d'un cadeau -->
-  <div id="card" hidden>
-    <button id="card-close" aria-label="Fermer">✕</button>
-    <div id="card-emoji">🎁</div>
-    <h2 id="card-title"></h2>
-    <p id="card-message"></p>
-  </div>
+      <!-- État des présents -->
+      <div id="progress"></div>
 
-  <!-- Petit message flottant (ex: cadeau verrouillé) -->
-  <div id="toast" hidden></div>
+      <!-- Indice flottant transitoire -->
+      <div id="hint"></div>
+    </div>
 
-  <!-- Panneau de test (temporaire, à retirer avant le vrai Noël) -->
-  <button id="test-toggle" aria-label="Options de test">⚙️</button>
-  <div id="test-panel">
-    <p class="tp-title">Mode test 🔧</p>
-    <label class="tp-row">
-      <input type="checkbox" id="test-unlock" />
-      <span>Déverrouiller maintenant</span>
-    </label>
-    <button id="test-reset" class="tp-btn">↺ Réinitialiser les cadeaux</button>
-    <p class="tp-note">À masquer / retirer avant la mise en ligne.</p>
-  </div>
+    <!-- Chargement -->
+    <div id="loader">
+      <div class="loader-mark"></div>
+      <p>La nuit de Noël s'éveille…</p>
+    </div>
 
-  <div id="loading">Chargement de la magie de Noël…</div>
+    <!-- Repli si la 3D n'est pas disponible -->
+    <div id="fallback" hidden>
+      <div class="fallback-inner">
+        <h1>Joyeux Noël</h1>
+        <p class="fallback-reason">La 3D n'a pas pu démarrer sur cet appareil.</p>
+        <p class="fallback-sub">Reviens le 25 décembre à minuit pour découvrir tes présents.</p>
+      </div>
+    </div>
 
-  <script type="module" src="./main.js"></script>
-</body>
+    <script type="module" src="./src/main.js"></script>
+  </body>
 </html>

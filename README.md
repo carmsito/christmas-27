@@ -1,58 +1,102 @@
-# 🎄 Joyeux Noël — site cadeaux 3D
+# Joyeux Noël — expérience 3D immersive
 
-Page unique statique (HTML/CSS/JS + [Three.js](https://threejs.org/)) pensée **mobile**.
-Trois cadeaux 3D s'ouvrent avec une animation (couvercle qui s'envole, confettis,
-trésor lumineux) une fois le **25 décembre à minuit, heure de Paris**, atteint.
+Une single-page **100 % statique** (Vite + Three.js + GSAP) : une nuit de Noël
+féerique où trois présents (ou plus) s'ouvrent dans une mise en scène
+cinématographique, et révèlent une forme, une **photo** ou une **lettre
+manuscrite**.
 
-## Fonctionnement
+Pensée **mobile d'abord**, déployable telle quelle sur **GitHub Pages**.
 
-- **Compte à rebours** vers le 25 décembre 00:00 (heure de Paris / CET).
-- Avant minuit, les cadeaux sont **verrouillés** : un tap les fait trembler.
-- Après minuit, un tap ouvre le cadeau et révèle son message.
-- L'état « ouvert » est mémorisé dans le navigateur (`localStorage`).
+## Lancer en local
 
-## Mode test (temporaire) 🔧
-
-En haut de `main.js` :
-
-```js
-const TEST_MODE = true; // true = le compte à rebours n'empêche pas d'ouvrir
+```bash
+npm install
+npm run dev      # http://localhost:8731/
 ```
 
-Tant que `TEST_MODE = true`, le compte à rebours reste affiché mais **ne bloque
-pas** l'ouverture : un tap ouvre le cadeau immédiatement. **Passe-le à `false`
-pour la vraie mise en ligne** (les cadeaux seront alors verrouillés jusqu'au
-25 décembre à minuit, heure de Paris).
+En développement, le **mode privé** (propriétaire) est actif automatiquement :
+on peut ouvrir les présents avant l'heure et accéder au gestionnaire.
 
-Bouton ⚙️ en bas à gauche :
+## Construire / prévisualiser
 
-- **Déverrouiller maintenant** : affiche l'entête « C'est Noël » (aperçu de l'état de minuit).
-- **Réinitialiser les cadeaux** : referme les 3 cadeaux.
-
-> ⚠️ Pense à mettre `TEST_MODE = false` et à masquer / retirer ce panneau avant
-> la mise en ligne « réelle ».
-> Pour supprimer le panneau : enlève le bloc `#test-panel` + `#test-toggle` dans
-> `index.html` et la section « Panneau de test » dans `main.js`.
-
-## Personnaliser les cadeaux
-
-Tout est dans le tableau `GIFTS` en haut de `main.js` :
-couleur de la boîte, du ruban, lueur, forme révélée (`star` / `heart` / `gem`),
-emoji, titre et message.
+```bash
+npm run build    # produit dist/ (statique)
+npm run preview
+```
 
 ## Déploiement GitHub Pages
 
-1. Pousse ces fichiers à la racine de la branche `main`.
-2. Repo → **Settings → Pages** → *Source : Deploy from a branch* → branche `main`, dossier `/ (root)`.
-3. Le site est dispo sur `https://<utilisateur>.github.io/<repo>/`.
+- Le `base` est fixé à `/christmas-27/` (nom du dépôt) dans `vite.config.js`.
+- Workflow prêt : `.github/workflows/deploy.yml`.
+  1. Pousser sur `main`.
+  2. Repo → **Settings → Pages → Source : GitHub Actions**.
+  3. Le site se publie sur `https://<utilisateur>.github.io/christmas-27/`.
 
-Aucune étape de build : les fichiers sont servis tels quels (Three.js est chargé via CDN).
+Aucun backend, aucune base de données, aucune clé API. Tout (polices, textures,
+sons) est bundlé ou généré procéduralement.
 
-## Test en local
+## Verrouillage temporel
 
-```bash
-python3 -m http.server 8000
-# puis ouvrir http://localhost:8000
+Les présents se déverrouillent le **25 décembre à 00:00, heure de Paris**
+(`src/config.js` → `getTargetDate`). Avant l'heure, un visiteur qui touche un
+présent déclenche une petite animation + un message ; aucune ouverture.
+
+> ⚠️ **Ce n'est pas une sécurité réelle.** Le verrouillage est entièrement
+> côté client : les messages sont dans le code livré et l'horloge locale peut
+> être modifiée. À n'utiliser que pour l'effet de surprise.
+
+## Espace privé (propriétaire)
+
+Accès : **appui long dans le coin haut-droit** de l'écran (ou bouton « privé »
+en développement). En production, un **mot de passe** est demandé
+(`OWNER_PASSWORD` dans `src/config.js`, `123` par défaut — à changer ;
+rappel : non sécurisé car présent dans le bundle).
+
+Une fois entré, on peut :
+
+- **Ajouter / supprimer** des présents (nombre quelconque, disposition auto).
+- Choisir pour chacun : **type de révélation** (étoile, cœur, gemme, photo,
+  lettre), **emballage** (palette), **titre**, **message**.
+- Pour une **photo** : téléverser une image (redimensionnée, stockée en
+  `localStorage`).
+- Pour une **lettre** : saisir le texte (rendu sur parchemin, écriture de
+  style).
+- Aperçu « c'est Noël », tout ouvrir, refermer.
+
+Enregistrer → la page se recharge avec la nouvelle configuration.
+
+### Images par fichier (alternative)
+
+On peut aussi déposer des fichiers dans `public/gifts/` et renseigner le chemin
+dans `src/config.js` (`image: "gifts/mon-image.jpg"`). Utile pour livrer des
+images avec le site plutôt que par appareil.
+
+## Personnalisation rapide (code)
+
+Tout le contenu est dans `src/config.js` :
+
+- `DEFAULT_GIFTS` — les présents par défaut (type, palette, titre, message).
+- `PALETTES` — les emballages réutilisables (papier damassé + ruban + lueur).
+- `getTargetDate` / `OWNER_PASSWORD` / `COPY` — date, mot de passe, textes.
+
+## Architecture
+
+```
+src/
+  config.js       contenu & réglages (présents, palettes, date, textes)
+  store.js        persistance localStorage + logique temporelle
+  textures.js     textures procédurales (damas gaufré, parchemin, neige…)
+  gifts.js        modélisation 3D des présents (boîte ouverte, nœud, trésors)
+  environment.js  décor nocturne (village, sapins, neige, lune, aurore…)
+  sequences.js    mise en scène GSAP (intro, ouverture, final)
+  ui.js           interface (compte à rebours, messages, espace privé)
+  sound.js        carillons procéduraux (WebAudio), optionnels
+  main.js         orchestrateur, rendu, post-processing, interactions
+tools/            scripts de capture Playwright (dev uniquement)
 ```
 
-(Un serveur est nécessaire car les modules ES ne se chargent pas via `file://`.)
+## Mobile & performances
+
+Trois niveaux de qualité détectés automatiquement (ombres, neige,
+post-processing, pixel ratio), pixel ratio adaptatif, repli statique si la 3D
+n'est pas disponible.
