@@ -38,8 +38,10 @@ function detectQuality() {
 
   const presets = {
     high: { tier: "high", snow: [900, 500, 120], shadowMap: 2048, transmission: true, burst: 90, pixelRatioCap: 2, msaa: 4 },
-    mid: { tier: "mid", snow: [600, 320, 80], shadowMap: 1024, transmission: false, burst: 60, pixelRatioCap: 1.75, msaa: 2 },
-    low: { tier: "low", snow: [320, 180, 48], shadowMap: 1024, transmission: false, burst: 38, pixelRatioCap: 1.5, msaa: 2 },
+    mid: { tier: "mid", snow: [600, 320, 80], shadowMap: 1024, transmission: false, burst: 60, pixelRatioCap: 2, msaa: 2 },
+    // mobile : on vise la netteté (ratio 2) ; la qualité dynamique rabaissera
+    // si besoin, mais jamais sous 1.5 (sinon ça devient flou).
+    low: { tier: "low", snow: [320, 180, 48], shadowMap: 1024, transmission: false, burst: 38, pixelRatioCap: 2, msaa: 2 },
   };
   return presets[tier];
 }
@@ -182,9 +184,9 @@ async function boot() {
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(
     new THREE.Vector2(window.innerWidth, window.innerHeight),
-    quality.tier === "high" ? 0.72 : 0.6, // strength
-    0.8, // radius
-    0.72, // threshold
+    quality.tier === "high" ? 0.6 : 0.52, // strength (plus sobre : moins de voile)
+    0.55, // radius (plus serré : moins de flou)
+    0.82, // threshold (ne bloome que le vraiment lumineux)
   );
   composer.addPass(bloom);
   const gradePass = new ShaderPass(GradeShader);
@@ -373,9 +375,11 @@ async function boot() {
     perfAccum += dt; perfFrames++;
     if (perfFrames >= 90) {
       const avg = perfAccum / perfFrames;
-      if (!degraded && avg > 0.028 && quality.tier !== "low") {
+      // si ça rame vraiment, on rabaisse le pixel ratio — mais jamais sous 1.5
+      // (en dessous, l'image devient floue, ce qu'on veut éviter)
+      if (!degraded && avg > 0.032) {
         degraded = true;
-        const pr = Math.max(1, Math.min(window.devicePixelRatio, quality.pixelRatioCap) - 0.4);
+        const pr = Math.max(1.5, Math.min(window.devicePixelRatio, quality.pixelRatioCap) - 0.3);
         renderer.setPixelRatio(pr);
         composer.setPixelRatio(pr);
       }

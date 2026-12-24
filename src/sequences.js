@@ -258,7 +258,7 @@ export class Cinematic {
     tl.to(this.rig.target, { ...focusTarget, duration: 1.7, ease: "power3.inOut" }, 0);
     this.gifts.forEach((other) => {
       if (other === gift) return;
-      tl.to(other.userData.bob.scale, { x: 0.86, y: 0.86, z: 0.86, duration: 1.2, ease: "power2.out" }, 0);
+      tl.to(other.userData.bob.scale, { x: 0.68, y: 0.68, z: 0.68, duration: 1.2, ease: "power2.out" }, 0);
     });
     tl.to(this.env.aurora.userData.uniforms.uOpacity, { value: 0.28, duration: 1.2 }, 0);
     // la neige/bokeh de premier plan s'efface pour ne pas masquer le présent

@@ -313,7 +313,7 @@ function createFramedTreasure(cfg, tex, type) {
   let aspect = 1;
   const img = tex.image;
   if (img && img.width && img.height) aspect = img.width / img.height;
-  const maxDim = type === "letter" ? 1.08 : 0.98;
+  const maxDim = type === "letter" ? 0.98 : 0.84;
   let w = maxDim, h = maxDim;
   if (aspect >= 1) h = maxDim / aspect;
   else w = maxDim * aspect;
@@ -325,19 +325,21 @@ function createFramedTreasure(cfg, tex, type) {
     clearcoat: 1,
     clearcoatRoughness: 0.15,
     emissive: new THREE.Color(cfg.glow),
-    emissiveIntensity: 0.12,
+    emissiveIntensity: 0.05,
     envMapIntensity: 1.6,
   });
-  const border = type === "letter" ? 0.1 : 0.16;
+  const border = type === "letter" ? 0.09 : 0.14;
   const frame = new THREE.Mesh(new RoundedBoxGeometry(w + border, h + border, 0.06, 4, 0.03), frameMat);
   frame.castShadow = true;
   card.add(frame);
 
+  // la face est éclairée mais PEU émissive : sinon le bloom la transforme en
+  // tache blanche qui masque le reste de la scène
   const faceMat = new THREE.MeshStandardMaterial({
     map: tex,
     emissive: 0xffffff,
     emissiveMap: tex,
-    emissiveIntensity: type === "letter" ? 0.42 : 0.5,
+    emissiveIntensity: type === "letter" ? 0.22 : 0.2,
     roughness: type === "letter" ? 0.85 : 0.6,
     metalness: 0,
     toneMapped: true,
