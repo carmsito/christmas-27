@@ -256,6 +256,30 @@ export class UI {
     wrap.addEventListener("pointerdown", (e) => { if (e.target === wrap) wrap.hidden = true; });
   }
 
+  // Exporte la config (textes + images embarquées) en un fichier à publier.
+  _exportConfig() {
+    const gifts = this.workDefs.map((d) => ({
+      id: d.id,
+      type: d.type,
+      palette: d.palette ?? 0,
+      title: d.title || "",
+      message: d.message || "",
+      letter: d.letter || "",
+      image: store.getImage(d.id) || d.image || null,
+    }));
+    const json = JSON.stringify({ gifts }, null, 2);
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "gifts-config.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    this.flashHint("Exporté : envoie gifts-config.json pour le publier");
+  }
+
   openPrivate() {
     if (!this.el.atelier) return;
     this.el.atelier.hidden = false;
@@ -313,6 +337,8 @@ export class UI {
       <p class="atl-intro">Pour chaque présent, choisis la <b>Révélation</b> : « Photo » fait apparaître le téléversement d'image, « Lettre » un parchemin à écrire. Puis enregistre.</p>
       <div class="gm-list">${rows}</div>
       <button class="atl-btn gm-add" id="gm-add" type="button">+ Ajouter un présent</button>
+      <button class="atl-btn gm-add" id="gm-export" type="button">Exporter pour publier (visible par tous)</button>
+      <p class="dev-note" style="margin-top:0">« Enregistrer » ne vaut que sur CET appareil. Pour que le destinataire voie tes présents, <b>exporte</b> le fichier et fais-le publier sur le site.</p>
       <div class="gm-tools">
         <label class="dev-row"><input type="checkbox" id="gm-visitor"> Simuler un visiteur (présents verrouillés)</label>
         <label class="dev-row"><input type="checkbox" id="gm-preview"> Aperçu « c'est Noël »</label>
@@ -370,6 +396,7 @@ export class UI {
       }
     });
     p.querySelector("#gm-add").addEventListener("click", () => { this.workDefs.push(this._newDef()); this._renderManager(); });
+    p.querySelector("#gm-export").addEventListener("click", () => this._exportConfig());
     const visitor = p.querySelector("#gm-visitor");
     visitor.checked = store.getPreviewLocked();
     visitor.addEventListener("change", (e) => {

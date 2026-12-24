@@ -107,6 +107,19 @@ function loadTexture(url) {
   });
 }
 
+// Config PUBLIÉE (committée) : visible par tous les visiteurs, contrairement
+// au localStorage qui ne vit que sur l'appareil de celui qui a édité.
+async function loadSiteConfig() {
+  try {
+    const r = await fetch(import.meta.env.BASE_URL + "gifts-config.json", { cache: "no-cache" });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return Array.isArray(j?.gifts) && j.gifts.length ? j.gifts : null;
+  } catch {
+    return null;
+  }
+}
+
 async function boot() {
   const quality = detectQuality();
   const scene = new THREE.Scene();
@@ -123,8 +136,11 @@ async function boot() {
   /* --- décor --- */
   const env = new Environment(scene, renderer, quality);
 
-  /* --- définitions de cadeaux (store personnalisé > config par défaut) --- */
-  const giftDefs = store.getGiftDefs() || DEFAULT_GIFTS;
+  /* --- définitions des cadeaux ---------------------------------------------
+     Priorité : édition locale (localStorage) > config publiée (fichier
+     committé, visible par tous) > défauts du code.                          */
+  const siteDefs = await loadSiteConfig();
+  const giftDefs = store.getGiftDefs() || siteDefs || DEFAULT_GIFTS;
   const GIFTS = giftDefs.map(resolveGift);
   const total = GIFTS.length;
 
@@ -142,8 +158,9 @@ async function boot() {
   /* --- images personnalisées (store > config), préchargées --- */
   const imageUrls = GIFTS.map((cfg) => {
     const custom = store.getImage(cfg.id);
-    if (custom) return custom; // dataURL
-    return cfg.image ? import.meta.env.BASE_URL + cfg.image : null;
+    if (custom) return custom; // dataURL (édition locale)
+    if (cfg.image) return cfg.image.startsWith("data:") ? cfg.image : import.meta.env.BASE_URL + cfg.image;
+    return null;
   });
   const imageTextures = await Promise.all(
     imageUrls.map((u) => (u ? loadTexture(u) : Promise.resolve(null))),
