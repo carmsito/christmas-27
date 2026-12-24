@@ -1,4 +1,59 @@
 {
-  "_comment": "Config PUBLIÉE des présents, visible par tous les visiteurs. Remplace ce fichier par celui exporté depuis l'espace privé (bouton « Exporter pour publier »). Tant que 'gifts' est vide, le site utilise les présents par défaut.",
-  "gifts": []
+  "_comment": "Config PUBLIÉE des présents, visible par tous les visiteurs. Images dans public/gifts/.",
+  "gifts": [
+    {
+      "id": "aiguilles",
+      "type": "photo",
+      "palette": 0,
+      "title": "Des aiguilles",
+      "message": "Pour que tu puisses enfin t'exercer sur des jeans.",
+      "letter": "",
+      "image": "gifts/aiguilles.jpg"
+    },
+    {
+      "id": "fil",
+      "type": "photo",
+      "palette": 2,
+      "title": "Du fil",
+      "message": "Comme on n'en manque jamais assez.",
+      "letter": "",
+      "image": "gifts/fil.jpg"
+    },
+    {
+      "id": "bon",
+      "type": "photo",
+      "palette": 1,
+      "title": "Un bon cadeau",
+      "message": "Pour te gâter — et mon compte en banque aussi.",
+      "letter": "",
+      "image": "gifts/bon.jpg"
+    },
+    {
+      "id": "couleur",
+      "type": "photo",
+      "palette": 3,
+      "title": "De la couleur",
+      "message": "Pour un esprit créatif, un cadeau créatif.",
+      "letter": "",
+      "image": "gifts/couleur.jpg"
+    },
+    {
+      "id": "ciseaux",
+      "type": "photo",
+      "palette": 4,
+      "title": "Des ciseaux",
+      "message": "Pour que tu aies des ciseaux plus puissants.",
+      "letter": "",
+      "image": "gifts/ciseaux.jpg"
+    },
+    {
+      "id": "trepied",
+      "type": "photo",
+      "palette": 0,
+      "title": "Un trépied",
+      "message": "Comme ton bras ne te suffit plus… voilà de quoi te soulager, doudou.",
+      "letter": "",
+      "image": "gifts/trepied.jpg"
+    }
+  ]
 }
