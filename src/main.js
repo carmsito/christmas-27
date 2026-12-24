@@ -261,8 +261,7 @@ async function boot() {
       } else if (canOpen()) {
         cine.openGift(gift);
       } else {
-        shake(gift);
-        ui.flashHint("Encore un peu de patience… minuit approche");
+        cine.teaseLocked(gift); // zoom + frémissement + message patience
         if (navigator.vibrate) navigator.vibrate([18, 40, 18]);
       }
     } else if (awaitingContinue) {
@@ -287,17 +286,6 @@ async function boot() {
     if (allOpen) {
       ui.flashHint("Touchez l'écran pour la surprise finale");
     }
-  }
-
-  function shake(gift) {
-    const bob = gift.userData.bob;
-    const tl = { t: 0 };
-    const base = bob.rotation.z;
-    gsap.to(tl, {
-      t: 1, duration: 0.5, ease: "none",
-      onUpdate: () => { bob.rotation.z = base + Math.sin(tl.t * 50) * 0.08 * (1 - tl.t); },
-      onComplete: () => (bob.rotation.z = base),
-    });
   }
 
   function resetAll() {

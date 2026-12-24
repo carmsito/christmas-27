@@ -387,6 +387,45 @@ export class Cinematic {
     return tl;
   }
 
+  /* ------------------------- présent verrouillé (visiteur, avant Noël) */
+  // Zoom vers le présent qui frémit (essaie de s'ouvrir) + message patience,
+  // puis retour à l'ensemble. Donne du corps au blocage.
+  teaseLocked(gift) {
+    if (this.busy) return;
+    this.busy = true;
+    this.idle = false;
+    this.ui.hideHeader();
+    const u = gift.userData;
+    const world = this._giftWorld(gift);
+    const scale = u.layout.scale;
+    const ov = this.view.overview;
+
+    const focusTarget = { x: world.x, y: world.y + 0.55 * scale, z: world.z };
+    const focusPos = { x: world.x * 0.5, y: world.y + 1.25 * scale, z: world.z + this.view.focusDist + 0.3 };
+    const bobZ = u.bob.rotation.z;
+    const lidY = u.lid.position.y;
+
+    const tl = gsap.timeline({
+      onComplete: () => { this.busy = false; this.idle = true; this.ui.showHeader(); },
+    });
+    // zoom
+    tl.to(this.rig.pos, { ...focusPos, duration: 0.9, ease: "power3.out" }, 0);
+    tl.to(this.rig.target, { ...focusTarget, duration: 0.9, ease: "power3.out" }, 0);
+    // le présent frémit : le couvercle sursaute, légère secousse — il résiste
+    tl.add(() => {
+      this.ui.flashHint("Un peu de patience… rendez-vous à minuit");
+      if (this.sound) this.sound.chime(220); // note basse, « fermé »
+    }, 0.65);
+    tl.to(u.lid.position, { y: lidY + 0.07, duration: 0.1, yoyo: true, repeat: 3, ease: "power1.inOut" }, 0.7);
+    tl.to(u.bob.rotation, { z: bobZ + 0.055, duration: 0.07, yoyo: true, repeat: 6, ease: "none" }, 0.7);
+    tl.set(u.lid.position, { y: lidY });
+    tl.set(u.bob.rotation, { z: bobZ });
+    // retour
+    tl.to(this.rig.pos, { x: ov.pos.x, y: ov.pos.y, z: ov.pos.z, duration: 1.2, ease: "power2.inOut" }, 1.6);
+    tl.to(this.rig.target, { x: ov.target.x, y: ov.target.y, z: ov.target.z, duration: 1.2, ease: "power2.inOut" }, 1.6);
+    return tl;
+  }
+
   /* ----------------------------------------------------- FINAL */
   playFinale() {
     this.busy = true;
