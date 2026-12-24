@@ -147,18 +147,28 @@ body {
 #caption {
   position: fixed;
   left: 50%;
-  bottom: clamp(90px, 16vh, 170px);
+  bottom: clamp(70px, 14vh, 150px);
   transform: translateX(-50%);
-  width: min(92vw, 640px);
+  width: min(90vw, 500px);
+  padding: 26px 30px 24px;
   text-align: center;
   pointer-events: none;
+  /* encadré dans le thème : panneau sombre translucide + liseré or */
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(231, 200, 119, 0.08), transparent 60%),
+    linear-gradient(180deg, rgba(12, 16, 34, 0.78), rgba(5, 8, 18, 0.9));
+  border: 1px solid rgba(231, 200, 119, 0.38);
+  border-radius: 16px;
+  box-shadow: 0 20px 55px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
 }
 .caption-rule {
-  width: 120px;
+  width: 110px;
   height: 1px;
-  margin: 0 auto 20px;
+  margin: 0 auto 16px;
   background: linear-gradient(90deg, transparent, var(--gold), transparent);
-  opacity: 0.8;
+  opacity: 0.85;
 }
 #caption-title {
   margin: 0;

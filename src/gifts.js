@@ -333,9 +333,10 @@ function createFramedTreasure(cfg, tex, type) {
   frame.castShadow = true;
   card.add(frame);
 
-  // Image/lettre NON émissive : affichée nette, sans glow (sinon le bloom en
-  // fait une tache floue). MeshBasic = pas d'éclairage, couleurs franches.
-  const faceMat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: true });
+  // Image/lettre NON émissive : affichée nette, sans glow. On PLAFONNE sa
+  // luminance (color < 1) pour qu'elle reste SOUS le seuil de bloom — ainsi
+  // même une image très claire ne se transforme jamais en tache lumineuse.
+  const faceMat = new THREE.MeshBasicMaterial({ map: tex, color: 0xededed, toneMapped: true });
   const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), faceMat);
   face.position.z = 0.035;
   card.add(face);
@@ -344,7 +345,7 @@ function createFramedTreasure(cfg, tex, type) {
   // lumière faible : la photo/lettre se suffit à elle-même (sinon ça bloome)
   const light = new THREE.PointLight(new THREE.Color(cfg.glow), 0, 6, 2);
   group.add(light);
-  group.userData = { mesh: card, light, type, lightMax: 0.5 };
+  group.userData = { mesh: card, light, type, lightMax: 0.3 };
   return group;
 }
 

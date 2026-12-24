@@ -184,9 +184,9 @@ async function boot() {
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(
     new THREE.Vector2(window.innerWidth, window.innerHeight),
-    quality.tier === "high" ? 0.6 : 0.52, // strength (plus sobre : moins de voile)
-    0.55, // radius (plus serré : moins de flou)
-    0.82, // threshold (ne bloome que le vraiment lumineux)
+    quality.tier === "high" ? 0.62 : 0.54, // strength
+    0.55, // radius (serré : moins de flou)
+    0.9, // threshold élevé : seuls lune/fenêtres/étincelles bloomer, pas les images
   );
   composer.addPass(bloom);
   const gradePass = new ShaderPass(GradeShader);
