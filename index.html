@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1026" />
+  <title>🎄 Joyeux Noël</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+
+  <!-- Three.js via CDN : pas de build, 100% compatible GitHub Pages -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Rendu 3D -->
+  <canvas id="scene"></canvas>
+
+  <!-- Interface -->
+  <div id="ui">
+    <header id="topbar">
+      <h1 id="title">Joyeux Noël 🎄</h1>
+
+      <!-- Compte à rebours (avant minuit) -->
+      <div id="countdown" aria-live="polite">
+        <div class="cd-label">Ouverture des cadeaux dans</div>
+        <div class="cd-clock">
+          <div class="cd-unit"><span id="cd-days">00</span><small>jours</small></div>
+          <div class="cd-sep">:</div>
+          <div class="cd-unit"><span id="cd-hours">00</span><small>h</small></div>
+          <div class="cd-sep">:</div>
+          <div class="cd-unit"><span id="cd-mins">00</span><small>min</small></div>
+          <div class="cd-sep">:</div>
+          <div class="cd-unit"><span id="cd-secs">00</span><small>sec</small></div>
+        </div>
+        <div class="cd-sub">Rendez-vous le 25 décembre à minuit (heure de Paris)</div>
+      </div>
+
+      <!-- Message une fois déverrouillé -->
+      <div id="unlocked-banner" hidden>
+        <p class="ub-main">C'est Noël&nbsp;! 🎁</p>
+        <p class="ub-sub">Touche un cadeau pour l'ouvrir</p>
+      </div>
+    </header>
+
+    <!-- Message final -->
+    <div id="allDone" hidden>Tous les cadeaux sont ouverts&nbsp;! Joyeux Noël 🎄❤️</div>
+  </div>
+
+  <!-- Carte révélée à l'ouverture d'un cadeau -->
+  <div id="card" hidden>
+    <button id="card-close" aria-label="Fermer">✕</button>
+    <div id="card-emoji">🎁</div>
+    <h2 id="card-title"></h2>
+    <p id="card-message"></p>
+  </div>
+
+  <!-- Petit message flottant (ex: cadeau verrouillé) -->
+  <div id="toast" hidden></div>
+
+  <!-- Panneau de test (temporaire, à retirer avant le vrai Noël) -->
+  <button id="test-toggle" aria-label="Options de test">⚙️</button>
+  <div id="test-panel">
+    <p class="tp-title">Mode test 🔧</p>
+    <label class="tp-row">
+      <input type="checkbox" id="test-unlock" />
+      <span>Déverrouiller maintenant</span>
+    </label>
+    <button id="test-reset" class="tp-btn">↺ Réinitialiser les cadeaux</button>
+    <p class="tp-note">À masquer / retirer avant la mise en ligne.</p>
+  </div>
+
+  <div id="loading">Chargement de la magie de Noël…</div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

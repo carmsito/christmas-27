@@ -1,0 +1,315 @@
+:root {
+  --bg-top: #1a1f4d;
+  --bg-bottom: #070a1c;
+  --gold: #ffd166;
+  --red: #ff5d73;
+  --text: #f4f7ff;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: radial-gradient(130% 100% at 50% 0%, var(--bg-top) 0%, var(--bg-bottom) 70%);
+  color: var(--text);
+  font-family: "Quicksand", system-ui, -apple-system, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  overscroll-behavior: none;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: manipulation;
+}
+
+/* ---------- Interface ---------- */
+#ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 18px);
+}
+
+#topbar { text-align: center; }
+
+#title {
+  font-family: "Mountains of Christmas", cursive;
+  font-weight: 700;
+  font-size: clamp(2.2rem, 11vw, 3.8rem);
+  margin: 0 0 10px;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(255, 209, 102, 0.45), 0 0 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Compte à rebours */
+#countdown { animation: fadeIn 0.8s ease both; }
+
+.cd-label {
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.8;
+  margin-bottom: 6px;
+}
+
+.cd-clock {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 10px 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.cd-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 2.4ch;
+}
+.cd-unit span {
+  font-size: clamp(1.6rem, 8vw, 2.6rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+  line-height: 1;
+}
+.cd-unit small {
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.65;
+  margin-top: 4px;
+}
+.cd-sep {
+  font-size: clamp(1.4rem, 7vw, 2.2rem);
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.35);
+  transform: translateY(-6px);
+}
+
+.cd-sub {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  opacity: 0.7;
+}
+
+#unlocked-banner { animation: fadeIn 0.8s ease both; }
+.ub-main {
+  font-family: "Mountains of Christmas", cursive;
+  font-size: clamp(1.8rem, 9vw, 2.8rem);
+  margin: 0;
+  color: var(--gold);
+}
+.ub-sub {
+  margin: 6px 0 0;
+  font-size: 1rem;
+  opacity: 0.85;
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+#allDone {
+  align-self: center;
+  text-align: center;
+  font-family: "Mountains of Christmas", cursive;
+  font-size: clamp(1.4rem, 6.5vw, 2rem);
+  padding: 12px 20px;
+  border-radius: 16px;
+  background: rgba(255, 209, 102, 0.14);
+  border: 1px solid rgba(255, 209, 102, 0.35);
+  animation: fadeIn 0.6s ease both;
+}
+
+/* ---------- Carte révélée ---------- */
+#card {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.85);
+  width: min(86vw, 360px);
+  padding: 28px 24px 30px;
+  border-radius: 24px;
+  text-align: center;
+  background: linear-gradient(160deg, rgba(40, 48, 95, 0.96), rgba(16, 20, 48, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 209, 102, 0.1);
+  z-index: 30;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.18, 1.4, 0.4, 1);
+}
+#card.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  pointer-events: auto;
+}
+#card-emoji {
+  font-size: 3.4rem;
+  margin-bottom: 8px;
+  animation: pop 0.6s cubic-bezier(0.18, 1.6, 0.4, 1) both;
+}
+#card-title {
+  font-family: "Mountains of Christmas", cursive;
+  font-size: 1.9rem;
+  margin: 0 0 10px;
+  color: var(--gold);
+}
+#card-message {
+  font-size: 1.05rem;
+  line-height: 1.5;
+  margin: 0;
+  opacity: 0.92;
+}
+#card-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+/* ---------- Toast ---------- */
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 90px);
+  transform: translateX(-50%) translateY(16px);
+  background: rgba(10, 14, 36, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  z-index: 40;
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+#toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---------- Panneau de test ---------- */
+#test-toggle {
+  position: fixed;
+  left: calc(env(safe-area-inset-left) + 12px);
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(10, 14, 36, 0.75);
+  color: #fff;
+  font-size: 1.25rem;
+  z-index: 50;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+#test-panel {
+  position: fixed;
+  left: calc(env(safe-area-inset-left) + 12px);
+  bottom: calc(env(safe-area-inset-bottom) + 68px);
+  width: 230px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(10, 14, 36, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  z-index: 50;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+  transform-origin: bottom left;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+#test-panel.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.tp-title { margin: 0 0 10px; font-weight: 700; }
+.tp-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.95rem;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+.tp-row input { width: 18px; height: 18px; accent-color: var(--gold); }
+.tp-btn {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 93, 115, 0.2);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.tp-btn:active { transform: scale(0.97); }
+.tp-note {
+  margin: 12px 0 0;
+  font-size: 0.72rem;
+  opacity: 0.55;
+  line-height: 1.35;
+}
+
+/* ---------- Chargement ---------- */
+#loading {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  background: var(--bg-bottom);
+  color: var(--gold);
+  font-size: 1.1rem;
+  z-index: 100;
+  transition: opacity 0.6s ease;
+}
+#loading.hide { opacity: 0; pointer-events: none; }
+
+/* ---------- Animations ---------- */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 0.45; }
+}
+@keyframes pop {
+  0% { transform: scale(0); }
+  100% { transform: scale(1); }
+}
